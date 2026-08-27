@@ -1,0 +1,43 @@
+# sabot run on sabot. The tool's whole thesis applied to itself: break three
+# of its own rules and watch its own suite catch each one, with a canary to
+# prove the run could tell caught from broken.
+#
+#   python sabot.py sabot.selfcheck.toml
+#
+# The suite here is a -k subset of tests/ (the full run spawns dozens of
+# subprocesses; the subset keeps the selfcheck under a couple of minutes and
+# every chosen mutation is guarded by a test inside the subset).
+
+[sabot]
+suite = 'python -m pytest -q tests -k "real_break or ambiguous or breaks_the_file or no_canary"'
+cwd = "."
+parse = 'python -c "import sabot"'
+require_canary = true
+
+[[mutation]]
+label = "an ambiguous anchor is refused"
+file = "sabot.py"
+find = 'if n > 1 and not m.get("all"):'
+replace = 'if False and not m.get("all"):'
+expect = "ambiguous_anchor"
+
+[[mutation]]
+label = "a broken file is INVALID, never caught"
+file = "sabot.py"
+find = "if pc != 0:"
+replace = "if False:"
+expect = "breaks_the_file"
+
+[[mutation]]
+label = "a run with no canary fails"
+file = "sabot.py"
+find = 'if cfg["require_canary"] and not saw_canary:'
+replace = 'if False and not saw_canary:'
+expect = "no_canary"
+
+[[mutation]]
+label = "CANARY -- must NOT be caught"
+canary = true
+file = "sabot.py"
+find = "def failing_names(output, patterns):"
+replace = "def failing_names(output, patterns):\n    _canary = 1"

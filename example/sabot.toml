@@ -1,0 +1,29 @@
+# The walkthrough config. `python sabot.py example/sabot.toml` from the repo
+# root runs it; tests/test_sabot.py runs it too, so this file cannot rot.
+
+[sabot]
+suite = "python suite.py"
+cwd = "."                                # relative to this file
+parse = "python -c \"import target\""
+require_canary = true
+
+[[mutation]]
+label = "the delivery fee is what we told the client"
+file = "target.py"
+find = "DELIVERY_FEE_CENTS = 550"
+replace = "DELIVERY_FEE_CENTS = 551"
+expect = "test_delivery_fee"
+
+[[mutation]]
+label = "quantity multiplies the line"
+file = "target.py"
+find = "return price_cents * qty"
+replace = "return price_cents"
+expect = "test_quantity"
+
+[[mutation]]
+label = "CANARY -- must NOT be caught"
+canary = true
+file = "target.py"
+find = "def order_total(lines, delivery):"
+replace = "def order_total(lines, delivery):\n    _canary = 1"
