@@ -5,8 +5,14 @@
 #   python sabot.py sabot.selfcheck.toml
 #
 # The suite here is a -k subset of tests/ (the full run spawns dozens of
-# subprocesses; the subset keeps the selfcheck under a couple of minutes and
-# every chosen mutation is guarded by a test inside the subset).
+# subprocesses; the subset keeps the selfcheck to ~2 minutes and every chosen
+# mutation is guarded by a test inside the subset).
+#
+# MEASURED, not estimated: 131s on the machine this was written on, 2026-08-27,
+# against 75s for the full suite. It runs that subset once per mutation plus a
+# baseline and a restore pass, so expect it to scale with your slowest test --
+# an earlier version of this comment said "under a couple of minutes" and was
+# eleven seconds wrong the first time anyone timed it.
 
 [sabot]
 suite = 'python -m pytest -q tests -k "real_break or ambiguous or breaks_the_file or no_canary"'
